@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { fitAuthoredMap, panView, zoomView } from "../src/view-maths.js";
+import { fitAuthoredMap, panView, zoomView } from "../../src/view-maths.js";
 
 test("continuous pan is derived from the fixed starting view", () => {
   const start = { x: 100, y: 50, width: 1200, height: 800 };

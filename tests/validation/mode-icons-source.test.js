@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { cssDeclarations, expectAttribute, openingTagWith } from "./source-helpers.js";
 
-const root = new URL("../", import.meta.url);
+const root = new URL("../../", import.meta.url);
 async function read(path) { return readFile(new URL(path, root), "utf8"); }
 
 test("map tools expose accessible names and tooltips", async () => {

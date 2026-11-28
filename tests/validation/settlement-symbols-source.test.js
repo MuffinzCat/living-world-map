@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const source = await readFile(new URL("../src/map-renderer.js", import.meta.url), "utf8");
+const source = await readFile(new URL("../../src/map-renderer.js", import.meta.url), "utf8");
 
 function functionSection(startMarker, endMarker) {
   const start = source.indexOf(startMarker);

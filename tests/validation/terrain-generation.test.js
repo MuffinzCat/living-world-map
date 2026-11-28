@@ -7,7 +7,7 @@ import {
   previewMountainLayout,
   removeUnsupportedMountedSymbols,
   removeMountainBrushStroke
-} from "../src/terrain-generation.js";
+} from "../../src/terrain-generation.js";
 
 function emptyWorld() {
   return { brushStrokes: [], mountains: [] };

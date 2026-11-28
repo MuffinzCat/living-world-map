@@ -17,7 +17,7 @@ import {
   riverDrawSpacing,
   extendRiverFromEnd,
   commitRiverLine,
-} from "../src/editor-actions.js";
+} from "../../src/editor-actions.js";
 
 function world() {
   return {

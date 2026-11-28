@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const source = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
+const source = await readFile(new URL("../../src/main.js", import.meta.url), "utf8");
 
 test("middle mouse starts the shared pan gesture before mode-specific actions", () => {
   assert.match(source, /function startPan\(event\)/);

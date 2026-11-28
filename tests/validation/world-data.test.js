@@ -7,7 +7,7 @@ import {
   migrateWorld,
   serialiseWorld,
   validateWorld
-} from "../src/world-data.js";
+} from "../../src/world-data.js";
 
 function validWorld() {
   return {

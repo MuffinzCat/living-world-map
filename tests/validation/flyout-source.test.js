@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const root = new URL("../", import.meta.url);
+const root = new URL("../../", import.meta.url);
 const html = await readFile(new URL("index.html", root), "utf8");
 const script = await readFile(new URL("src/flyout.js", root), "utf8");
 const styles = await readFile(new URL("styles/app.css", root), "utf8");

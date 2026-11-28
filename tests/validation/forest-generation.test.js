@@ -6,8 +6,8 @@ import {
   pointWithinForest,
   previewForestLayout,
   removeUnsupportedForestSymbols
-} from "../src/forest-generation.js";
-import { generateMountainSymbols } from "../src/terrain-generation.js";
+} from "../../src/forest-generation.js";
+import { generateMountainSymbols } from "../../src/terrain-generation.js";
 
 function emptyWorld() {
   return { brushStrokes: [], forests: [] };

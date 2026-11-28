@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createHistory } from "../src/history.js";
+import { createHistory } from "../../src/history.js";
 
 test("undo and redo restore complete states", () => {
   const history = createHistory("one", 10);

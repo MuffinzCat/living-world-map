@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { expectAttribute, openingTagWith } from "./source-helpers.js";
 
-const root = new URL("../", import.meta.url);
+const root = new URL("../../", import.meta.url);
 const html = await readFile(new URL("index.html", root), "utf8");
 const source = await readFile(new URL("src/main.js", root), "utf8");
 

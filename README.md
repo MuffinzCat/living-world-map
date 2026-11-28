@@ -35,6 +35,53 @@ $env:PORT=9000; node scripts/serve.mjs
 
 Opening `index.html` directly is not supported because the application loads JavaScript modules and JSON data.
 
+## Browser UI tests
+
+Playwright is a development-only test dependency. It does not change the browser runtime or add a build step.
+
+Install the pinned dependencies and browsers:
+
+```sh
+npm ci
+npx playwright install chromium
+npx playwright install firefox webkit
+```
+
+On Windows, local Chromium-project tests use the Microsoft Edge `msedge` channel because Edge is the locally available Chromium browser. The GitHub Actions workflow continues to use a Playwright-managed Chromium binary.
+
+Run one Chromium UI test:
+
+```sh
+npx playwright test tests/playwright/startup.spec.js --project=chromium
+```
+
+Run the full Chromium suite:
+
+```sh
+npm run test:ui:chromium
+```
+
+Run the Firefox and WebKit smoke suites:
+
+```sh
+npm run test:ui:smoke
+```
+
+Run headed or debug mode with `npm run test:ui:headed` or `npm run test:ui:debug`.
+
+Open the HTML report with `npx playwright show-report playwright-report`; open a failed trace with `npx playwright show-trace test-results/<trace.zip>`. GitHub Actions uploads `playwright-report/` and `test-results/` for 14 days when a test fails.
+
+The maintained feature map is [docs/ui-coverage-inventory.md](docs/ui-coverage-inventory.md). Visual baselines, if added later, must be generated in the pinned Linux environment and reviewed through a normal pull-request diff before use.
+
+## Required branch-protection checks
+
+Repository administrators must mark these two checks required in branch protection for `main`:
+
+1. `Validation`
+2. `Playwright UI`
+
+Do not require a workflow as a dependency of the other workflow. Each workflow triggers directly for pull requests and pushes to `main`, and both must pass independently before merge.
+
 ## Project structure
 
 - `index.html` provides the application shell.
@@ -42,7 +89,8 @@ Opening `index.html` directly is not supported because the application loads Jav
 - `src/` contains small browser-native JavaScript modules.
 - `data/` contains readable world files.
 - `scripts/serve.mjs` provides a dependency-free local preview server.
-- `tests/` contains dependency-free regression and smoke checks.
+- `tests/validation/` contains dependency-free Node regression and smoke checks.
+- `tests/playwright/` contains browser-driven Playwright UI checks.
 
 ## Canonical world data
 
