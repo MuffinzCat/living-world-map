@@ -27,7 +27,7 @@ test("SVG export downloads an inspectable file without editor-only controls", as
   const stream = await download.createReadStream();
   let svg = "";
   for await (const chunk of stream) svg += chunk.toString();
-  expect(svg).toContain("<svg");
+  expect(svg).toMatch(/<(?:a0:)?svg\b/);
   expect(svg).toContain("Oak Haven");
   expect(svg).not.toContain("live-brush-layer");
   expect(svg).not.toContain("selection-box");

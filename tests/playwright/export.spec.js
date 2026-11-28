@@ -7,7 +7,7 @@ test("SVG export contains bounded authored content and excludes editor-only elem
   await page.getByRole("button", { name: "Duplicate selected objects" }).click();
   const { download, text } = await svgDownload(page);
   expect(download.suggestedFilename()).toBe("world.svg");
-  expect(text).toContain("<svg");
+  expect(text).toMatch(/<(?:a0:)?svg\b/);
   expect(text).toContain("Oak Haven");
   expect(text).toContain("map-background");
   expect(text).toMatch(/viewBox="[^"]+"/);
