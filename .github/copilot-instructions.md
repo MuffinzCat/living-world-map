@@ -191,9 +191,9 @@ Do not weaken, remove, skip, or broadly rewrite relevant tests merely to obtain 
 
 Interaction-heavy and visual changes also require browser verification. This includes pointer and touch behaviour, dragging, painting, live previews, selection, flyouts, keyboard and focus behaviour, responsive layouts, visual layering, SVG appearance, and GitHub Pages previews.
 
-Do not perform routine browser interaction or visual verification directly during implementation. Do not spend execution time manually opening the application, clicking through features, taking ad hoc screenshots, or recreating checks that GitHub Actions can perform.
+Do not perform routine browser interaction or visual verification directly during implementation. Durable committed Playwright tests and GitHub Actions artifacts are the default.
 
-Before completion, browser inspection means reviewing available Playwright test results and GitHub Actions artifacts, not manually interacting with the application.
+Before completion, inspect available Playwright test results and GitHub Actions artifacts. Targeted direct browser investigation is allowed when necessary to diagnose behavior that Actions artifacts do not explain, but it must not replace durable committed coverage or serve as a substitute for a failing or missing test.
 
 For browser-visible behavior, write or update committed Playwright tests only when Playwright is already established in this repository, or when its introduction is explicitly approved for the current task. Keep Playwright tooling as a test-only dev dependency rather than an application or runtime dependency, and document the repository config, test location, and runner command when it is introduced. If no Playwright setup exists, do not invent package-manager commands or introduce a package configuration without explicit approval.
 

@@ -14,6 +14,7 @@ export const test = base.extend({
     await page.evaluate(() => localStorage.clear());
     await page.reload();
     await expect(page.getByRole("img", { name: "Fantasy world map" })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-history-ready", "true");
     await expect(page.locator("#status")).not.toContainText("Could not load");
     await use({ page, errors });
     expect(errors, "Unexpected browser or resource errors").toEqual([]);
@@ -34,4 +35,21 @@ export async function mapPoint(page, x, y) {
 
 export async function worldData(page) {
   return page.locator("#world-data").evaluate((element) => JSON.parse(element.value));
+}
+
+export async function applyWorld(page, world) {
+  await page.getByRole("button", { name: "World JSON" }).click();
+  await page.locator("#world-data").fill(JSON.stringify(world, null, 2));
+  await page.getByRole("button", { name: "Apply JSON" }).click();
+  await expect(page.locator(".settlement")).toHaveCount(world.settlements?.length ?? 0);
+}
+
+export async function svgDownload(page) {
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export SVG" }).click();
+  const download = await downloadPromise;
+  const stream = await download.createReadStream();
+  let text = "";
+  for await (const chunk of stream) text += chunk.toString();
+  return { download, text };
 }

@@ -5,7 +5,9 @@
   "scripts": {
     "test:ui": "playwright test",
     "test:ui:chromium": "playwright test --project=chromium",
-    "test:ui:smoke": "playwright test --project=firefox --grep @smoke && playwright test --project=webkit --grep @smoke",
+    "test:ui:firefox": "node node_modules/@playwright/test/cli.js test --project=firefox --grep @smoke",
+    "test:ui:webkit": "node node_modules/@playwright/test/cli.js test --project=webkit --grep @smoke",
+    "test:ui:smoke": "node node_modules/@playwright/test/cli.js test --project=firefox --grep @smoke && node node_modules/@playwright/test/cli.js test --project=webkit --grep @smoke",
     "test:ui:headed": "playwright test --headed",
     "test:ui:debug": "playwright test --debug"
   },

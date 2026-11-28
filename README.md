@@ -69,7 +69,22 @@ npm run test:ui:smoke
 
 Run headed or debug mode with `npm run test:ui:headed` or `npm run test:ui:debug`.
 
-Open the HTML report with `node node_modules/@playwright/test/cli.js show-report playwright-report`; open a failed trace with `node node_modules/playwright/cli.js show-trace test-results/<trace.zip>`. GitHub Actions uploads `playwright-report/` and `test-results/` for 14 days when a test fails.
+Open the HTML report with `node node_modules/@playwright/test/cli.js show-report playwright-report`; open a failed trace with `node node_modules/playwright/cli.js show-trace test-results/<trace.zip>`. GitHub Actions uploads browser-named artifacts for 14 days after Chromium or smoke runs, including HTML reports and retained traces/screenshots from failures. Cancellation does not upload evidence.
+
+Playwright Firefox and WebKit smoke tests are blocking. Run them explicitly with:
+
+```sh
+node node_modules/@playwright/test/cli.js test --project=firefox --grep @smoke
+node node_modules/@playwright/test/cli.js test --project=webkit --grep @smoke
+```
+
+Visual baselines are deliberate reviewed PNG assets. In the pinned Ubuntu 24.04 workflow environment, generate missing or intentionally changed baselines with:
+
+```sh
+node node_modules/@playwright/test/cli.js test tests/playwright/visual.spec.js --project=chromium --update-snapshots
+```
+
+Do not update baselines automatically in pull-request workflows. Generate them only for an intentional visual change, review the PNG diff, and commit the reviewed Linux baseline.
 
 The maintained feature map is [docs/ui-coverage-inventory.md](docs/ui-coverage-inventory.md). Visual baselines, if added later, must be generated in the pinned Linux environment and reviewed through a normal pull-request diff before use.
 

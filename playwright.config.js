@@ -12,8 +12,8 @@ export default defineConfig({
   workers: 2,
   timeout: 30_000,
   expect: { timeout: 5_000 },
-  outputDir: "test-results",
-  reporter: [["html", { open: "never", outputFolder: "playwright-report" }], ["list"]],
+  outputDir: process.env.PLAYWRIGHT_TEST_OUTPUT ?? "test-results",
+  reporter: [["html", { open: "never", outputFolder: process.env.PLAYWRIGHT_REPORT_FOLDER ?? "playwright-report" }], ["list"]],
   use: {
     baseURL: "http://127.0.0.1:8000",
     trace: "retain-on-failure",

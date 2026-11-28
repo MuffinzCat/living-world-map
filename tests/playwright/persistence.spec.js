@@ -37,3 +37,24 @@ test("legacy JSON is migrated through the visible application path", async ({ ap
   await expect(page.locator(".settlement")).toHaveCount(1);
   await expect(page.locator(".settlement")).toContainText("Legacy Town");
 });
+
+test("world JSON closes and valid canonical JSON reapplies after export @smoke", async ({ application }) => {
+  const { page } = application;
+  await page.getByRole("button", { name: "World JSON" }).click();
+  await expect(page.getByRole("dialog", { name: "World data" })).toBeVisible();
+  await page.getByRole("button", { name: "Close world JSON" }).click();
+  await expect(page.getByRole("dialog", { name: "World data" })).not.toBeVisible();
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export JSON" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("world.json");
+  const stream = await download.createReadStream();
+  let text = "";
+  for await (const chunk of stream) text += chunk.toString();
+  const exported = JSON.parse(text);
+  await page.getByRole("button", { name: "World JSON" }).click();
+  await page.locator("#world-data").fill(JSON.stringify(exported));
+  await page.getByRole("button", { name: "Apply JSON" }).click();
+  await expect(page.locator(".settlement")).toHaveCount(exported.settlements.length);
+});
