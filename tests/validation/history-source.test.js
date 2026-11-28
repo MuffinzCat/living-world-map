@@ -18,11 +18,13 @@ test("editor places icon history controls before zoom controls", async () => {
 });
 
 test("history records editor gestures and JSON replacement", async () => {
-  const source = await read("src/history-controls.js");
-  assert.match(source, /map\.addEventListener\("pointerdown", beginAction, true\)/);
-  assert.match(source, /pointerup/);
-  assert.match(source, /applyButton\.addEventListener/);
-  assert.match(source, /#load/);
+  const history = await read("src/history-controls.js");
+  const main = await read("src/main.js");
+  assert.match(history, /map\.addEventListener\("pointerdown", beginAction, true\)/);
+  assert.match(history, /pointerup/);
+  assert.match(main, /history-action-start/);
+  assert.match(main, /history-action-finish/);
+  assert.match(history, /#load/);
 });
 
 test("undo and redo restore world data without resetting the viewport", async () => {

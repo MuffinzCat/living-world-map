@@ -66,7 +66,6 @@ test("overlapping terrain depth visual baseline", async ({ application, browserN
     notes: "",
   }, null, 2));
   await page.getByRole("button", { name: "Apply JSON" }).click();
-  await page.getByRole("button", { name: "Close world JSON" }).click();
   await page.locator("#status").evaluate(element => element.textContent = "Stable status");
   await expect(page).toHaveScreenshot("overlapping-terrain-depth.png", {
     animations: "disabled",
