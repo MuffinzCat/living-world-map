@@ -43,8 +43,8 @@ Install the pinned dependencies and browsers:
 
 ```sh
 npm ci
-npx playwright install chromium
-npx playwright install firefox webkit
+node node_modules/playwright/cli.js install chromium
+node node_modules/playwright/cli.js install firefox webkit
 ```
 
 On Windows, local Chromium-project tests use the Microsoft Edge `msedge` channel because Edge is the locally available Chromium browser. The GitHub Actions workflow continues to use a Playwright-managed Chromium binary.
@@ -52,7 +52,7 @@ On Windows, local Chromium-project tests use the Microsoft Edge `msedge` channel
 Run one Chromium UI test:
 
 ```sh
-npx playwright test tests/playwright/startup.spec.js --project=chromium
+node node_modules/@playwright/test/cli.js test tests/playwright/startup.spec.js --project=chromium
 ```
 
 Run the full Chromium suite:
@@ -69,7 +69,7 @@ npm run test:ui:smoke
 
 Run headed or debug mode with `npm run test:ui:headed` or `npm run test:ui:debug`.
 
-Open the HTML report with `npx playwright show-report playwright-report`; open a failed trace with `npx playwright show-trace test-results/<trace.zip>`. GitHub Actions uploads `playwright-report/` and `test-results/` for 14 days when a test fails.
+Open the HTML report with `node node_modules/@playwright/test/cli.js show-report playwright-report`; open a failed trace with `node node_modules/playwright/cli.js show-trace test-results/<trace.zip>`. GitHub Actions uploads `playwright-report/` and `test-results/` for 14 days when a test fails.
 
 The maintained feature map is [docs/ui-coverage-inventory.md](docs/ui-coverage-inventory.md). Visual baselines, if added later, must be generated in the pinned Linux environment and reviewed through a normal pull-request diff before use.
 
