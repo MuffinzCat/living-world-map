@@ -111,3 +111,64 @@ test("river bend UI adds selects moves removes and restores exact geometry", asy
   world = await worldData(page);
   expect(world.rivers.find(river => river.id === "river-1").points).toEqual(removed);
 });
+
+test("two-point rivers disable bend removal while longer rivers remove exactly one bend", async ({ application }) => {
+  const { page } = application;
+  await applyWorld(page, {
+    formatVersion: 2,
+    canvas: { width: 1200, height: 800 },
+    bounds: { left: -300, top: -200, right: 900, bottom: 700 },
+    initialView: { x: -600, y: -400, width: 1200, height: 800 },
+    terrain: [],
+    settlements: [],
+    roads: [],
+    rivers: [
+      { id: "short-river", points: [[-200, 100], [200, 300]] },
+      { id: "long-river", points: [[-200, -100], [0, 100], [200, 300], [400, 500]] },
+    ],
+    forests: [],
+    mountains: [],
+    mountainRanges: [],
+    brushStrokes: [],
+    notes: "",
+  });
+
+  await page.getByRole("button", { name: "Select and move objects" }).click();
+  await page.locator('.river-path[data-river-id="short-river"]').click({ force: true });
+  await expect(page.locator("#remove-river-point")).toBeDisabled();
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent("river-selected", { detail: { id: "short-river" } })));
+  await page.locator(".river-bend-handle").nth(1).hover();
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(page.locator("#remove-river-point")).toBeDisabled();
+  const shortBefore = await worldData(page);
+  expect(shortBefore.rivers.find(river => river.id === "short-river").points).toEqual([[-200, 100], [200, 300]]);
+
+  await page.locator('.river-path[data-river-id="long-river"]').click({ force: true });
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent("river-selected", { detail: { id: "long-river" } })));
+  await page.locator(".river-bend-handle").nth(1).hover();
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(page.locator("#remove-river-point")).toBeEnabled();
+  await page.getByRole("button", { name: "Remove bend" }).click();
+
+  let world = await worldData(page);
+  expect(world.rivers.find(river => river.id === "long-river").points).toEqual([
+    [-200, -100],
+    [200, 300],
+    [400, 500],
+  ]);
+  const removed = structuredClone(world);
+
+  await page.getByRole("button", { name: "Undo last edit" }).click();
+  world = await worldData(page);
+  expect(world.rivers.find(river => river.id === "long-river").points).toEqual([
+    [-200, -100],
+    [0, 100],
+    [200, 300],
+    [400, 500],
+  ]);
+  await page.getByRole("button", { name: "Redo last edit" }).click();
+  world = await worldData(page);
+  expect(world).toEqual(removed);
+});

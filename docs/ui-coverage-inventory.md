@@ -32,6 +32,7 @@ This inventory is reconciled against the committed Playwright spec files. Chromi
 | Rivers | Draw mode, line mode, cancellation and live preview | UI | `rivers.spec.js`, `rivers-export.spec.js` |
 | Rivers | Selection, duplication, deletion, undo/redo | UI | `rivers.spec.js`, `rivers-export.spec.js` |
 | Rivers | Add/move/remove bend points and exact undo/redo restoration | UI | `rivers.spec.js` |
+| Rivers | Two-point rivers keep Remove bend disabled; longer rivers remove exactly one selected bend with exact undo/redo | UI/lower-level | `rivers.spec.js`, `editor-actions.test.js` |
 | History | Settlement placement undo/redo restores exact settlement state | UI | `placement.spec.js` |
 | History | Manual mountain placement undo/redo restores exact canonical state | UI | `placement.spec.js` |
 | History | Selected-object movement undo/redo restores exact state | UI | `selection.spec.js` |

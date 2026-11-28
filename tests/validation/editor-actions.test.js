@@ -132,6 +132,14 @@ test("river bend points can be added, inserted, moved, and removed", () => {
   assert.deepEqual(map.rivers[0].points, [[0, 0], [100, 0], [200, 50], [300, 100]]);
 });
 
+test("river bend removal rejects any path with two or fewer points", () => {
+  const map = world();
+  map.rivers = [{ id: "river-1", points: [[0, 0], [100, 100]] }];
+  assert.throws(() => removeRiverPoint(map, "river-1", 0), /at least two/);
+  assert.throws(() => removeRiverPoint(map, "river-1", 1), /at least two/);
+  assert.deepEqual(map.rivers[0].points, [[0, 0], [100, 100]]);
+});
+
 test("river deletion and duplication preserve exact geometry and stable identities", () => {
   const map = world();
   map.rivers = [{ id: "river-1", points: [[-50, 10], [20, 30], [90, -40]] }];
