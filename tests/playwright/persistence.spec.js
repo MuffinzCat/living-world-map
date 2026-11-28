@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures.js";
+import { test, expect, worldData } from "./fixtures.js";
 
 test("save, reload and load preserve a settlement edit @smoke", async ({ application }) => {
   const { page } = application;
@@ -10,8 +10,14 @@ test("save, reload and load preserve a settlement edit @smoke", async ({ applica
   await page.getByRole("button", { name: "Apply JSON" }).click();
   await page.getByRole("button", { name: "Save in browser" }).click();
   await page.reload();
+  const beforeLoad = await page.locator("#world-data").evaluate(element => JSON.parse(element.value));
   await page.getByRole("button", { name: "Load saved world" }).click();
   await expect(page.locator(".settlement").filter({ hasText: "Browser Saved Haven" })).toBeVisible();
+  const loaded = await page.locator("#world-data").evaluate(element => JSON.parse(element.value));
+  await page.getByRole("button", { name: "Undo last edit" }).click();
+  expect(await page.locator("#world-data").evaluate(element => JSON.parse(element.value))).toEqual(beforeLoad);
+  await page.getByRole("button", { name: "Redo last edit" }).click();
+  expect(await page.locator("#world-data").evaluate(element => JSON.parse(element.value))).toEqual(loaded);
 });
 
 test("unsupported format version is rejected clearly", async ({ application }) => {
@@ -57,4 +63,20 @@ test("world JSON closes and valid canonical JSON reapplies after export @smoke",
   await page.locator("#world-data").fill(JSON.stringify(exported));
   await page.getByRole("button", { name: "Apply JSON" }).click();
   await expect(page.locator(".settlement")).toHaveCount(exported.settlements.length);
+});
+
+test("valid JSON application undo and redo restores exact canonical states", async ({ application }) => {
+  const { page } = application;
+  const before = await worldData(page);
+  await page.getByRole("button", { name: "World JSON" }).click();
+  const edited = structuredClone(before);
+  edited.notes = "Exact history JSON edit";
+  await page.locator("#world-data").fill(JSON.stringify(edited, null, 2));
+  await page.getByRole("button", { name: "Apply JSON" }).click();
+  const applied = await worldData(page);
+  expect(applied.notes).toBe("Exact history JSON edit");
+  await page.getByRole("button", { name: "Undo last edit" }).click();
+  expect(await worldData(page)).toEqual(before);
+  await page.getByRole("button", { name: "Redo last edit" }).click();
+  expect(await worldData(page)).toEqual(applied);
 });

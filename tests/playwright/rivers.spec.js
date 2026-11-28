@@ -67,3 +67,47 @@ test("line mode cancellation selection duplication deletion and bend editing wor
   world = await worldData(page);
   expect(world.rivers.some(river => river.id === "river-a")).toBe(false);
 });
+
+test("river bend UI adds selects moves removes and restores exact geometry", async ({ application }) => {
+  const { page } = application;
+  await page.getByRole("button", { name: "Select and move objects" }).click();
+  const riverPoint = await mapPoint(page, 570, 300);
+  await page.mouse.click(riverPoint.x, riverPoint.y);
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent("river-selected", { detail: { id: "river-1" } })));
+  await expect(page.locator("#river-controls")).toBeVisible();
+
+  await page.getByRole("button", { name: "Add bend" }).click();
+  let world = await worldData(page);
+  const added = world.rivers.find(river => river.id === "river-1").points;
+  expect(added).toHaveLength(7);
+  await page.getByRole("button", { name: "Undo last edit" }).click();
+  world = await worldData(page);
+  expect(world.rivers.find(river => river.id === "river-1").points).toHaveLength(6);
+  await page.getByRole("button", { name: "Redo last edit" }).click();
+
+  await page.locator(".river-bend-handle").nth(3).hover();
+  await page.mouse.down();
+  const moved = await mapPoint(page, -100, 200);
+  await page.mouse.move(moved.x, moved.y, { steps: 8 });
+  await page.mouse.up();
+  world = await worldData(page);
+  const movedPath = world.rivers.find(river => river.id === "river-1").points;
+  expect(movedPath[3]).toEqual([-100, 200]);
+
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent("river-selected", { detail: { id: "river-1" } })));
+  await expect(page.locator("#river-controls")).toBeVisible();
+  await page.locator(".river-bend-handle").nth(3).hover();
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.getByRole("button", { name: "Remove bend" }).click();
+  world = await worldData(page);
+  const removed = world.rivers.find(river => river.id === "river-1").points;
+  expect(removed).toHaveLength(6);
+
+  await page.getByRole("button", { name: "Undo last edit" }).click();
+  world = await worldData(page);
+  expect(world.rivers.find(river => river.id === "river-1").points).toEqual(movedPath);
+  await page.getByRole("button", { name: "Redo last edit" }).click();
+  world = await worldData(page);
+  expect(world.rivers.find(river => river.id === "river-1").points).toEqual(removed);
+});

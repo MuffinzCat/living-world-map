@@ -7,11 +7,13 @@ This inventory is reconciled against the committed Playwright spec files. Chromi
 | Startup | Sample world loads, required controls and map render, browser/resource errors fail | UI | `startup.spec.js`, `smoke.spec.js` |
 | Startup smoke | Startup is included in Firefox and WebKit smoke | Cross-browser UI | `startup.spec.js`, `smoke.spec.js` |
 | Navigation | Pan, reset, zoom in/out, fit, wheel and middle-mouse behavior | UI | `navigation.spec.js` |
-| Navigation | Empty-space view travel does not author data or change bounds | UI | `navigation.spec.js`, `export.spec.js` |
+| Navigation | Empty-space view travel does not author data or change exact bounds | UI | `navigation.spec.js`, `export.spec.js` |
 | Navigation smoke | Primary navigation in Firefox and WebKit | Cross-browser UI | `navigation.spec.js`, `smoke.spec.js` |
 | Positive/negative coordinates | Mixed and negative map positions are exercised | UI/lower-level | `selection.spec.js`, `rivers.spec.js`, `view-maths.test.js`, `world-data.test.js` |
 | Tool state | Tool flyouts, pressed/expanded states, cancel and Escape | UI | `tools.spec.js`, `terrain.spec.js`, `rivers.spec.js`, `roads.spec.js` |
-| Placement | Settlement name/type and completed placement/cancellation | UI | `placement.spec.js` |
+| Placement | Named settlement type and coordinates, undo/redo, and completed placement | UI | `placement.spec.js` |
+| Placement | Default settlement name receives a stable generated ID; blank name is rejected | UI | `placement.spec.js` |
+| Placement | Visible and Escape cancellation add no settlement | UI | `placement.spec.js` |
 | Placement | Generated settlement IDs and positive/mixed coordinates | UI/lower-level | `placement.spec.js`, `editor-actions.test.js`, `world-data.test.js` |
 | Placement | Manual mountain placement/cancellation | UI | `placement.spec.js` |
 | Selection | Selection box, mixed selection, clear, unsupported empty clicks | UI | `selection.spec.js` |
@@ -24,13 +26,22 @@ This inventory is reconciled against the committed Playwright spec files. Chromi
 | Generated terrain | Appearance, selection, movement, duplication, deletion, deterministic layouts | UI/lower-level | `terrain.spec.js`, `terrain-generation.test.js`, `forest-generation.test.js`, `renderer-source.test.js` |
 | Generated terrain | Suppression, detachment and depth ordering | UI/lower-level/visual | `terrain.spec.js`, `visual.spec.js`, `terrain-generation.test.js`, `forest-generation.test.js` |
 | Roads | Cancel and create from the real controls | UI | `roads.spec.js` |
-| Roads | Select, delete and insert a clicked bend | UI | `roads.spec.js` |
-| Roads | Add/move/remove bend points and exact geometry | Lower-level/road UI partial | `road-controls-source.test.js`, `editor-actions.test.js` |
+| Roads | Select, insert a clicked bend, move/remove a bend, and exact undo/redo geometry | UI | `roads.spec.js` |
+| Roads | Add/move/remove bend helper behavior | Lower-level | `editor-actions.test.js`, `road-controls-source.test.js` |
 | Roads | Positive, negative and mixed endpoint geometry | Lower-level | `editor-actions.test.js`, `world-data.test.js` |
 | Rivers | Draw mode, line mode, cancellation and live preview | UI | `rivers.spec.js`, `rivers-export.spec.js` |
 | Rivers | Selection, duplication, deletion, undo/redo | UI | `rivers.spec.js`, `rivers-export.spec.js` |
-| Rivers | Add/move/remove bend points and exact restoration | Lower-level and UI line path | `rivers.spec.js`, `editor-actions.test.js`, `history.test.js` |
-| History | Undo/redo, gesture grouping, redo invalidation, limits and disabled states | UI/lower-level | `history.spec.js`, `history-selection.spec.js`, `history.test.js` |
+| Rivers | Add/move/remove bend points and exact undo/redo restoration | UI | `rivers.spec.js` |
+| History | Settlement placement undo/redo restores exact settlement state | UI | `placement.spec.js` |
+| History | Manual mountain placement undo/redo restores exact canonical state | UI | `placement.spec.js` |
+| History | Selected-object movement undo/redo restores exact state | UI | `selection.spec.js` |
+| History | Duplicate/delete undo/redo and redo invalidation | UI | `history-selection.spec.js`, `history.spec.js` |
+| History | Terrain painting gesture grouping and exact undo/redo | UI | `history.spec.js`, `terrain.spec.js` |
+| History | Terrain replacement/restoration exact undo/redo | UI/lower-level | `terrain.spec.js`, `terrain-generation.test.js`, `forest-generation.test.js` |
+| History | Road creation and bend add/move/remove exact undo/redo | UI | `roads.spec.js` |
+| History | River creation/bend add/move/remove exact undo/redo | UI | `rivers.spec.js` |
+| History | Valid JSON application and browser load exact undo/redo | UI | `persistence.spec.js` |
+| History | One gesture, redo invalidation, limits and disabled states | UI/lower-level | `history.spec.js`, `history-selection.spec.js`, `history.test.js` |
 | History | View-only and selection-only actions do not enter history | UI | `navigation.spec.js`, `history-selection.spec.js` |
 | Persistence | Save/load, reload and legacy migration | UI/lower-level | `persistence.spec.js`, `world-data.test.js` |
 | World JSON | Open/edit/apply/close, malformed and unsupported rejection | UI | `persistence.spec.js`, `startup.spec.js` |

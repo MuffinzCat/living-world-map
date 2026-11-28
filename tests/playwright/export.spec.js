@@ -1,4 +1,4 @@
-import { test, expect, applyWorld, svgDownload } from "./fixtures.js";
+import { test, expect, svgDownload, parseSvgViewBox, parseSvgBackground } from "./fixtures.js";
 
 test("SVG export contains bounded authored content and excludes editor-only elements @smoke", async ({ application }) => {
   const { page } = application;
@@ -19,8 +19,12 @@ test("SVG export contains bounded authored content and excludes editor-only elem
   expect(text).not.toContain("is-selected");
 });
 
-test("view-only travel does not enlarge SVG authored bounds", async ({ application }) => {
+test("view-only travel leaves exact SVG authored bounds unchanged", async ({ application }) => {
   const { page } = application;
+  const worldBefore = await page.locator("#world-data").evaluate(element => element.value);
+  const beforeSvg = await svgDownload(page);
+  const beforeViewBox = parseSvgViewBox(beforeSvg.text);
+  const beforeBackground = parseSvgBackground(beforeSvg.text);
   const map = page.locator("#map");
   const box = await map.boundingBox();
   if (!box) throw new Error("Map is not visible.");
@@ -28,10 +32,8 @@ test("view-only travel does not enlarge SVG authored bounds", async ({ applicati
   await page.mouse.down();
   await page.mouse.move(box.x + box.width * .8, box.y + box.height * .8, { steps: 10 });
   await page.mouse.up();
-  const { text } = await svgDownload(page);
-  const viewBox = text.match(/viewBox="([^"]+)"/)?.[1];
-  expect(viewBox).toBeTruthy();
-  const numbers = viewBox.split(/\s+/).map(Number);
-  expect(numbers[2]).toBeGreaterThan(0);
-  expect(numbers[3]).toBeGreaterThan(0);
+  const afterSvg = await svgDownload(page);
+  expect(parseSvgViewBox(afterSvg.text)).toEqual(beforeViewBox);
+  expect(parseSvgBackground(afterSvg.text)).toEqual(beforeBackground);
+  await expect(page.locator("#world-data")).toHaveValue(worldBefore);
 });

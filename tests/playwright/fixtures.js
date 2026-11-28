@@ -53,3 +53,26 @@ export async function svgDownload(page) {
   for await (const chunk of stream) text += chunk.toString();
   return { download, text };
 }
+
+export function parseSvgViewBox(svg) {
+  const match = svg.match(/viewBox="(-?[0-9.]+)\s+(-?[0-9.]+)\s+([0-9.]+)\s+([0-9.]+)"/);
+  if (!match) throw new Error("Exported SVG does not contain a viewBox.");
+  return {
+    x: Number(match[1]),
+    y: Number(match[2]),
+    width: Number(match[3]),
+    height: Number(match[4]),
+  };
+}
+
+export function parseSvgBackground(svg) {
+  const match = svg.match(/<(?:a0:)?rect\b[^>]*class="map-background"[^>]*>/);
+  if (!match) throw new Error("Exported SVG does not contain a bounded map background.");
+  const attrs = Object.fromEntries([...match[0].matchAll(/([a-zA-Z:-]+)="([^"]+)"/g)].map(value => [value[1], value[2]]));
+  return {
+    x: Number(attrs.x),
+    y: Number(attrs.y),
+    width: Number(attrs.width),
+    height: Number(attrs.height),
+  };
+}

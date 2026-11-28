@@ -86,7 +86,7 @@ node node_modules/@playwright/test/cli.js test tests/playwright/visual.spec.js -
 
 Do not update baselines automatically in pull-request workflows. Generate them only for an intentional visual change, review the PNG diff, and commit the reviewed Linux baseline.
 
-The maintained feature map is [docs/ui-coverage-inventory.md](docs/ui-coverage-inventory.md). Visual baselines, if added later, must be generated in the pinned Linux environment and reviewed through a normal pull-request diff before use.
+The maintained feature map is [docs/ui-coverage-inventory.md](docs/ui-coverage-inventory.md). Reviewed Linux/Chromium baselines live in `tests/playwright/visual.spec.js-snapshots/`. Future baseline updates must be generated in the pinned Ubuntu 24.04 workflow and reviewed before commit; pull-request workflows never accept changed snapshots automatically.
 
 ## Required branch-protection checks
 
