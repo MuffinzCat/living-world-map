@@ -2,6 +2,7 @@ import { test, expect } from "./fixtures.js";
 
 test("sample world loads with visible map and controls @smoke", async ({ application }) => {
   const { page } = application;
+  throw new Error("intentional artifact verification");
   await expect(page.locator(".settlement")).toHaveCount(4);
   await expect(page.getByRole("button", { name: "Move map" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("button", { name: "Zoom in" })).toBeEnabled();
