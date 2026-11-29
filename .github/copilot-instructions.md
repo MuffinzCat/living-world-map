@@ -34,10 +34,12 @@ Preserve its existing foundation:
 - SVG map rendering
 - Versioned JSON world files
 - Static deployment through GitHub Pages
-- Dependency-free checks using Node.js built-ins
+- Dependency-free baseline checks using Node.js built-ins; Playwright browser-test tooling is test-only and may be used only when it is already established in this repository, or when its introduction is explicitly approved for the current task
 - No framework or build step
 
 Do not introduce a framework, package manager, transpiler, bundler, generated application bundle, server-side application, or runtime dependency without explicit approval.
+
+Explicit approval means a direct instruction from the user in the current task, or an acceptance criterion in the assigned issue that names the specific dependency, tool, or breaking change. Unrelated issue comments, prior pull requests, or general wording such as 'improve testing' do not count as approval; ask the user instead.
 
 Keep the project readable by a capable beginner. Prefer plain functions and data structures, descriptive names, focused modules, nearby logic, and direct solutions that follow existing patterns.
 
@@ -62,7 +64,7 @@ Implement only the requested issue or explicitly approved task.
 
 Do not include adjacent features, unrelated cleanup, interface redesigns, speculative refactors, architectural changes, or personal-preference rewrites.
 
-If unrelated problems are discovered, report them separately. Do not silently include them in the current branch, commit, or pull request.
+If unrelated problems are discovered, report them separately in the chat reply. Do not silently include them in the current branch, commit, or pull request.
 
 Ask before making a new product decision when ambiguity affects:
 
@@ -76,7 +78,7 @@ Ask before making a new product decision when ambiguity affects:
 - Undo and redo
 - Scope beyond the current issue
 
-First inspect the repository and issue history for an existing decision. If guidance is still required, present the concrete options, trade-offs, and recommended choice concisely.
+First inspect the repository and issue history for an existing decision. If guidance is still required, present the concrete options, trade-offs, and recommended choice concisely. If no interactive reply is possible in the current task, do not proceed with the undecided change. Complete only the unambiguous parts, open or update the pull request as a draft, and record the open question, options, and recommended choice in the pull request body and a comment on the issue.
 
 ## World data and compatibility
 
@@ -99,7 +101,7 @@ When changing persisted data, account for:
 
 Never silently discard, reinterpret, relocate, regenerate, or replace user-authored data.
 
-Preserve unknown data for validation or reject malformed data with a clear error. Do not silently remove data to make a world appear valid.
+Unknown but well-formed fields must be preserved unchanged through load, save, export and migration. Malformed data must be rejected with a clear error naming the offending field. Never drop or rewrite fields to make a world pass validation.
 
 Existing valid and supported legacy worlds must remain loadable unless a breaking change is explicitly approved. An approved breaking change requires an explicit migration or a clearly documented rejection rule.
 
@@ -185,7 +187,35 @@ Every feature requires focused coverage of its acceptance criteria.
 
 Do not weaken, remove, skip, or broadly rewrite relevant tests merely to obtain a passing result.
 
-Interaction-heavy and visual changes also require direct browser verification. This includes pointer and touch behaviour, dragging, painting, live previews, selection, flyouts, keyboard and focus behaviour, responsive layouts, visual layering, SVG appearance, and GitHub Pages previews.
+## Browser and visual verification
+
+Interaction-heavy and visual changes also require browser verification. This includes pointer and touch behaviour, dragging, painting, live previews, selection, flyouts, keyboard and focus behaviour, responsive layouts, visual layering, SVG appearance, and GitHub Pages previews.
+
+Do not perform routine browser interaction or visual verification directly during implementation. Durable committed Playwright tests and GitHub Actions artifacts are the default.
+
+Before completion, inspect available Playwright test results and GitHub Actions artifacts. Targeted direct browser investigation is allowed when necessary to diagnose behavior that Actions artifacts do not explain, but it must not replace durable committed coverage or serve as a substitute for a failing or missing test.
+
+For browser-visible behavior, write or update committed Playwright tests only when Playwright is already established in this repository, or when its introduction is explicitly approved for the current task. Keep Playwright tooling as a test-only dev dependency rather than an application or runtime dependency, and document the repository config, test location, and runner command when it is introduced. If no Playwright setup exists, do not invent package-manager commands or introduce a package configuration without explicit approval.
+
+When Playwright coverage exists, test complete expected behavior with meaningful assertions and, where appropriate, capture failure screenshots, traces, and reports through the repository’s established Playwright configuration.
+
+Prefer durable tests that run locally and in GitHub Actions over one-time manual or assistant-operated browser checks. A visual or interaction change is not adequately validated merely because it was inspected once.
+
+Use the GitHub Actions results as the primary source of browser and visual validation. Inspect the failed test, logs, screenshots, traces, reports, and other uploaded artifacts before attempting direct reproduction.
+
+Do not perform direct browser testing as an implementation or validation substitute. When behavior cannot reasonably be represented in Playwright, or when Playwright is not established, document the exact manual test for the repository owner to perform. The instructions must include:
+
+1. The URL or preview location to open.
+2. The starting state and required setup.
+3. The exact actions to take.
+4. The expected observable result, including success and failure states.
+5. Any relevant device, viewport, permissions, or edge case to check.
+
+Do not claim this manual test was performed or passed unless the repository owner reports the result.
+
+If Playwright is established in the repository and a requested visual or interaction check is not covered, add the missing Playwright coverage as part of the current change. If Playwright is not established, do not introduce it; instead document the exact manual verification required and request approval to add Playwright separately. Do not substitute an uncommitted exploratory script, temporary browser automation, or one-time manual inspection for a durable committed test.
+
+When a physical device or genuinely non-automatable interaction remains necessary, document the exact user verification required rather than attempting to treat an automated approximation as conclusive.
 
 Never claim a command, interaction, visual result, exported file, workflow, or deployment was tested unless it was actually exercised.
 
@@ -211,7 +241,7 @@ Also inspect:
 
 - The complete diff against the target branch
 - `git status`
-- Relevant browser behaviour
+- Relevant browser behaviour by reviewing committed Playwright coverage and GitHub Actions results; do not perform routine manual browser interaction
 - Relevant workflows, JSON, or SVG output
 
 Do not invent package-manager commands when no matching package configuration exists.

@@ -1,0 +1,80 @@
+name: Playwright UI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playwright-ui-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  playwright-ui:
+    name: Playwright UI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Chromium
+        run: node node_modules/playwright/cli.js install --with-deps chromium
+      - name: Run Chromium functional suite
+        run: node node_modules/@playwright/test/cli.js test --project=chromium
+        env:
+          PLAYWRIGHT_REPORT_FOLDER: playwright-report-chromium
+          PLAYWRIGHT_TEST_OUTPUT: test-results-chromium
+      - name: Upload Chromium failure evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-chromium-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            playwright-report-chromium/
+            test-results-chromium/
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Install Firefox
+        run: node node_modules/playwright/cli.js install --with-deps firefox
+      - name: Run Firefox smoke suite
+        run: node node_modules/@playwright/test/cli.js test --project=firefox --grep @smoke
+        env:
+          PLAYWRIGHT_REPORT_FOLDER: playwright-report-firefox
+          PLAYWRIGHT_TEST_OUTPUT: test-results-firefox
+      - name: Upload Firefox smoke evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-firefox-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            playwright-report-firefox/
+            test-results-firefox/
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Install WebKit
+        run: node node_modules/playwright/cli.js install --with-deps webkit
+      - name: Run WebKit smoke suite
+        run: node node_modules/@playwright/test/cli.js test --project=webkit --grep @smoke
+        env:
+          PLAYWRIGHT_REPORT_FOLDER: playwright-report-webkit
+          PLAYWRIGHT_TEST_OUTPUT: test-results-webkit
+      - name: Upload WebKit smoke evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-webkit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            playwright-report-webkit/
+            test-results-webkit/
+          if-no-files-found: ignore
+          retention-days: 14

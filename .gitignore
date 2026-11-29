@@ -10,6 +10,8 @@ Thumbs.db
 # Local servers and test output
 *.log
 coverage/
+test-results/
+playwright-report/
 
 # Optional Node tooling
 node_modules/
