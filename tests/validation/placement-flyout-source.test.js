@@ -50,7 +50,9 @@ test("placement content switches context and closes safely", async () => {
   const source = await read("src/placement-controls.js");
   assert.match(source, /settlementFields\.hidden = !settlement/);
   assert.match(source, /settlement \? "Place settlement" : "Place mountain"/);
-  assert.match(source, /showToolOptions\(placementFlyout\)/);
+  assert.match(source, /showToolOptions\(placementFlyout, button\)/);
+  assert.match(source, /aria-pressed", "true"/);
+  assert.match(source, /aria-pressed", "false"/);
   assert.match(source, /hideToolOptions\(placementFlyout\)/);
   assert.doesNotMatch(source, /MutationObserver/);
   assert.match(source, /event\.key === "Escape"/);

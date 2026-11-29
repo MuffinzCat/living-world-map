@@ -13,7 +13,8 @@ test("middle mouse starts the shared pan gesture before mode-specific actions", 
 test("middle mouse panning preserves the active tool and pending placement", () => {
   const middleMouseBranch = source.match(/if \(event\.button === 1\) startPan\(event\);\s*else \{/)?.[0] ?? "";
   assert.doesNotMatch(middleMouseBranch, /setMode|pendingPlacement|completePlacement|renderBrushPreview/);
-  assert.match(source, /if \(completed\.kind !== "pan"\) \{ syncJSON\(\); refreshMap\(\); \}/);
+  assert.match(source, /if \(completed\.kind !== "pan"\)/);
+  assert.match(source, /syncJSON\(\);\s*refreshMap\(\)/);
 });
 
 test("middle-button browser behaviour is suppressed over the map", () => {

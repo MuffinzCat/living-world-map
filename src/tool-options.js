@@ -19,6 +19,12 @@ export function showToolOptions(content, trigger = null) {
   activeContent = content;
   activeTrigger = trigger;
   syncTriggerStates();
+  if (trigger) {
+    trigger.setAttribute("aria-expanded", "true");
+    if (trigger.matches('[data-mode="select"], [data-mode="brush"], [data-mode="river"], [data-mode="roads"], [data-placement], #roads-mode')) {
+      trigger.setAttribute("aria-pressed", "true");
+    }
+  }
 }
 
 export function hideToolOptions(content) {
@@ -43,15 +49,6 @@ function syncTriggerStates() {
     }
   });
 }
-
-document.addEventListener("click", event => {
-  const trigger = event.target.closest('[data-mode="select"], [data-mode="brush"], [data-mode="pan"], [data-placement], #roads-mode');
-  if (!trigger) return;
-  const contentId = [...contentByTrigger].find(([selector]) => trigger.matches(selector))?.[1];
-  const content = contentId ? document.querySelector(`#${contentId}`) : null;
-  if (trigger.matches('[data-mode="pan"]')) hideToolOptions(activeContent);
-  else if (content) showToolOptions(content, trigger);
-});
 
 document.addEventListener("tool-change", event => {
   const { tool, trigger } = event.detail;

@@ -152,3 +152,188 @@ test("land replacement suppresses generated symbols and undo restores the genera
   const restored = await worldData(page);
   expect(restored.forests.some(item => item.sourceId && !item.suppressed)).toBeTruthy();
 });
+
+test("tree brush replaces mountains and mountain brush replaces trees", async ({ application }) => {
+  const { page } = application;
+  await page.getByRole("button", { name: "Brush", exact: true }).click();
+  await page.locator("#brush-size").fill("80");
+
+  await page.locator("#brush-type").selectOption("mountainRange");
+  let start = await mapPoint(page, 400, 400);
+  let end = await mapPoint(page, 500, 400);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(end.x, end.y, { steps: 10 });
+  await page.mouse.up();
+
+  let world = await worldData(page);
+  expect(world.mountains.some(mountain => mountain.sourceId && !mountain.suppressed)).toBeTruthy();
+
+  await page.locator("#brush-type").selectOption("forest");
+  start = await mapPoint(page, 400, 400);
+  end = await mapPoint(page, 500, 400);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(end.x, end.y, { steps: 10 });
+  await page.mouse.up();
+
+  world = await worldData(page);
+  expect(world.mountains.some(mountain =>
+    mountain.sourceId &&
+    !mountain.suppressed &&
+    mountain.x >= 360 &&
+    mountain.x <= 540 &&
+    mountain.y >= 360 &&
+    mountain.y <= 440
+  )).toBe(false);
+  expect(world.forests.some(tree => tree.sourceId && !tree.suppressed)).toBeTruthy();
+
+  await page.locator("#brush-type").selectOption("mountainRange");
+  start = await mapPoint(page, 400, 400);
+  end = await mapPoint(page, 500, 400);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(end.x, end.y, { steps: 10 });
+  await page.mouse.up();
+
+  world = await worldData(page);
+  expect(world.forests.some(tree =>
+    tree.sourceId &&
+    !tree.suppressed &&
+    tree.x >= 360 &&
+    tree.x <= 540 &&
+    tree.y >= 360 &&
+    tree.y <= 440
+  )).toBe(false);
+  expect(world.mountains.some(mountain => mountain.sourceId && !mountain.suppressed)).toBeTruthy();
+});
+
+test("brush pointer movement is preview-only and cancellation preserves exact world data", async ({ application }) => {
+  const { page } = application;
+  await applyWorld(page, {
+    formatVersion: 2,
+    canvas: { width: 1200, height: 800 },
+    bounds: { left: 0, top: 0, right: 1200, bottom: 800 },
+    initialView: { x: 0, y: 0, width: 1200, height: 800 },
+    terrain: [],
+    settlements: [],
+    roads: [],
+    rivers: [],
+    forests: [],
+    mountains: [],
+    mountainRanges: [],
+    brushStrokes: [],
+    notes: "",
+  });
+
+  for (const type of ["mountainRange", "forest"]) {
+    const original = await worldData(page);
+    await page.getByRole("button", { name: "Brush", exact: true }).click();
+    await page.locator("#brush-type").selectOption(type);
+    await page.locator("#brush-size").fill("80");
+    const start = await mapPoint(page, 400, 400);
+    const end = await mapPoint(page, 500, 400);
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(end.x, end.y, { steps: 10 });
+    expect(await worldData(page)).toEqual(original);
+    await page.evaluate(() => {
+      document.querySelector("#map").dispatchEvent(new PointerEvent("pointercancel", {
+        bubbles: true,
+        pointerId: 1,
+      }));
+    });
+    await page.mouse.up();
+    expect(await worldData(page)).toEqual(original);
+  }
+});
+
+test("mountain to forest replacement has exact undo and redo results", async ({ application }) => {
+  const { page } = application;
+  await applyWorld(page, {
+    formatVersion: 2,
+    canvas: { width: 1200, height: 800 },
+    bounds: { left: 0, top: 0, right: 1200, bottom: 800 },
+    initialView: { x: 0, y: 0, width: 1200, height: 800 },
+    terrain: [],
+    settlements: [],
+    roads: [],
+    rivers: [],
+    forests: [],
+    mountains: [],
+    mountainRanges: [],
+    brushStrokes: [],
+    notes: "",
+  });
+
+  await page.getByRole("button", { name: "Brush", exact: true }).click();
+  await page.locator("#brush-type").selectOption("mountainRange");
+  await page.locator("#brush-size").fill("80");
+  let start = await mapPoint(page, 400, 400);
+  let end = await mapPoint(page, 500, 400);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(end.x, end.y, { steps: 10 });
+  await page.mouse.up();
+  const original = await worldData(page);
+
+  await page.locator("#brush-type").selectOption("forest");
+  start = await mapPoint(page, 400, 400);
+  end = await mapPoint(page, 500, 400);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(end.x, end.y, { steps: 10 });
+  await page.mouse.up();
+  const replacement = await worldData(page);
+
+  expect(replacement).not.toEqual(original);
+  await page.getByRole("button", { name: "Undo last edit" }).click();
+  expect(await worldData(page)).toEqual(original);
+  await page.getByRole("button", { name: "Redo last edit" }).click();
+  expect(await worldData(page)).toEqual(replacement);
+});
+
+test("forest to mountain replacement has exact undo and redo results", async ({ application }) => {
+  const { page } = application;
+  await applyWorld(page, {
+    formatVersion: 2,
+    canvas: { width: 1200, height: 800 },
+    bounds: { left: 0, top: 0, right: 1200, bottom: 800 },
+    initialView: { x: 0, y: 0, width: 1200, height: 800 },
+    terrain: [],
+    settlements: [],
+    roads: [],
+    rivers: [],
+    forests: [],
+    mountains: [],
+    mountainRanges: [],
+    brushStrokes: [],
+    notes: "",
+  });
+
+  await page.getByRole("button", { name: "Brush", exact: true }).click();
+  await page.locator("#brush-type").selectOption("forest");
+  await page.locator("#brush-size").fill("80");
+  let start = await mapPoint(page, 400, 400);
+  let end = await mapPoint(page, 500, 400);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(end.x, end.y, { steps: 10 });
+  await page.mouse.up();
+  const original = await worldData(page);
+
+  await page.locator("#brush-type").selectOption("mountainRange");
+  start = await mapPoint(page, 400, 400);
+  end = await mapPoint(page, 500, 400);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(end.x, end.y, { steps: 10 });
+  await page.mouse.up();
+  const replacement = await worldData(page);
+
+  expect(replacement).not.toEqual(original);
+  await page.getByRole("button", { name: "Undo last edit" }).click();
+  expect(await worldData(page)).toEqual(original);
+  await page.getByRole("button", { name: "Redo last edit" }).click();
+  expect(await worldData(page)).toEqual(replacement);
+});
