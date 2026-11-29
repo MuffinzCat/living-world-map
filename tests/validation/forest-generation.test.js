@@ -5,7 +5,8 @@ import {
   generateForestSymbols,
   pointWithinForest,
   previewForestLayout,
-  removeUnsupportedForestSymbols
+  removeUnsupportedForestSymbols,
+  replaceMountainSymbolsWithForestStroke
 } from "../../src/forest-generation.js";
 import { commitMountainStroke, generateMountainSymbols, removeUnsupportedMountedSymbols } from "../../src/terrain-generation.js";
 
@@ -84,4 +85,25 @@ test("mountain and forest replacement remove opposite source-owned symbols", () 
   commitMountainStroke(world, mountainStroke);
   removeUnsupportedMountedSymbols(world, { id: "forest-next", type: "forest", size: 80, points: [[0, 0], [100, 0]] });
   assert.ok(world.mountains.filter(mountain => mountain.sourceId).every(mountain => mountain.suppressed));
+});
+
+test("forest replacement suppresses only covered generated mountains and preserves manual mountains", () => {
+  const world = {
+    brushStrokes: [],
+    forests: [],
+    mountains: [
+      { id: "mountain-generated", x: 50, y: 0, sourceId: "mountain-source" },
+      { id: "mountain-away", x: 500, y: 500, sourceId: "mountain-source" },
+      { id: "mountain-manual", x: 50, y: 0 },
+    ],
+  };
+  replaceMountainSymbolsWithForestStroke(world, {
+    id: "forest-source",
+    type: "forest",
+    size: 80,
+    points: [[0, 0], [100, 0]],
+  });
+  assert.equal(world.mountains.find(mountain => mountain.id === "mountain-generated").suppressed, true);
+  assert.equal(world.mountains.find(mountain => mountain.id === "mountain-away").suppressed, undefined);
+  assert.equal(world.mountains.find(mountain => mountain.id === "mountain-manual").suppressed, undefined);
 });
