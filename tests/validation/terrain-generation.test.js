@@ -8,6 +8,7 @@ import {
   removeUnsupportedMountedSymbols,
   removeMountainBrushStroke
 } from "../../src/terrain-generation.js";
+import { commitForestStroke, removeUnsupportedForestSymbols } from "../../src/forest-generation.js";
 
 function emptyWorld() {
   return { brushStrokes: [], mountains: [] };
@@ -106,4 +107,18 @@ test("crossed or overlapping mountain strokes avoid effectively duplicate positi
       assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 8, "crossed strokes created effectively duplicate symbols");
     }
   }
+});
+
+test("forest and mountain brushes remove only opposite attached symbols", () => {
+  const world = { brushStrokes: [], mountains: [], forests: [] };
+  const mountainStroke = { id: "mountain-cross", type: "mountainRange", size: 80, points: [[0, 0], [100, 0]] };
+  commitMountainStroke(world, mountainStroke);
+  world.forests.push({ id: "manual-tree", x: 50, y: 0 });
+  const forestStroke = { id: "forest-cross", type: "forest", size: 80, points: [[0, 0], [100, 0]] };
+  removeUnsupportedMountedSymbols(world, forestStroke);
+  assert.ok(world.mountains.filter(mountain => mountain.sourceId).every(mountain => mountain.suppressed));
+  assert.ok(world.forests.find(tree => tree.id === "manual-tree"));
+  commitForestStroke(world, forestStroke);
+  removeUnsupportedForestSymbols(world, mountainStroke);
+  assert.ok(world.forests.filter(tree => tree.sourceId).every(tree => tree.suppressed));
 });

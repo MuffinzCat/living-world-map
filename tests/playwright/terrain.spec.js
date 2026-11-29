@@ -152,3 +152,58 @@ test("land replacement suppresses generated symbols and undo restores the genera
   const restored = await worldData(page);
   expect(restored.forests.some(item => item.sourceId && !item.suppressed)).toBeTruthy();
 });
+
+test("tree brush replaces mountains and mountain brush replaces trees", async ({ application }) => {
+  const { page } = application;
+  await page.getByRole("button", { name: "Brush", exact: true }).click();
+  await page.locator("#brush-size").fill("80");
+
+  await page.locator("#brush-type").selectOption("mountainRange");
+  let start = await mapPoint(page, 400, 400);
+  let end = await mapPoint(page, 500, 400);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(end.x, end.y, { steps: 10 });
+  await page.mouse.up();
+
+  let world = await worldData(page);
+  expect(world.mountains.some(mountain => mountain.sourceId && !mountain.suppressed)).toBeTruthy();
+
+  await page.locator("#brush-type").selectOption("forest");
+  start = await mapPoint(page, 400, 400);
+  end = await mapPoint(page, 500, 400);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(end.x, end.y, { steps: 10 });
+  await page.mouse.up();
+
+  world = await worldData(page);
+  expect(world.mountains.some(mountain =>
+    mountain.sourceId &&
+    !mountain.suppressed &&
+    mountain.x >= 360 &&
+    mountain.x <= 540 &&
+    mountain.y >= 360 &&
+    mountain.y <= 440
+  )).toBe(false);
+  expect(world.forests.some(tree => tree.sourceId && !tree.suppressed)).toBeTruthy();
+
+  await page.locator("#brush-type").selectOption("mountainRange");
+  start = await mapPoint(page, 400, 400);
+  end = await mapPoint(page, 500, 400);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(end.x, end.y, { steps: 10 });
+  await page.mouse.up();
+
+  world = await worldData(page);
+  expect(world.forests.some(tree =>
+    tree.sourceId &&
+    !tree.suppressed &&
+    tree.x >= 360 &&
+    tree.x <= 540 &&
+    tree.y >= 360 &&
+    tree.y <= 440
+  )).toBe(false);
+  expect(world.mountains.some(mountain => mountain.sourceId && !mountain.suppressed)).toBeTruthy();
+});

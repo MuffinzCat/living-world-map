@@ -7,7 +7,7 @@ import {
   previewForestLayout,
   removeUnsupportedForestSymbols
 } from "../../src/forest-generation.js";
-import { generateMountainSymbols } from "../../src/terrain-generation.js";
+import { commitMountainStroke, generateMountainSymbols, removeUnsupportedMountedSymbols } from "../../src/terrain-generation.js";
 
 function emptyWorld() {
   return { brushStrokes: [], forests: [] };
@@ -71,4 +71,17 @@ test("single-point and preview layouts exactly match committed forests", () => {
   commitForestStroke(world, short);
   assert.deepEqual(world.forests, previewForestLayout({ forests: [] }, short));
   assert.ok(world.forests.every(tree => pointWithinForest([tree.x, tree.y], short)));
+});
+
+test("mountain and forest replacement remove opposite source-owned symbols", () => {
+  const world = { brushStrokes: [], forests: [], mountains: [] };
+  commitForestStroke(world, { id: "forest-cross", type: "forest", size: 80, points: [[0, 0], [100, 0]] });
+  world.mountains.push({ id: "manual-mountain", x: 50, y: 0 });
+  const mountainStroke = { id: "mountain-cross", type: "mountainRange", size: 80, points: [[0, 0], [100, 0]] };
+  removeUnsupportedForestSymbols(world, mountainStroke);
+  assert.ok(world.forests.filter(tree => tree.sourceId).every(tree => tree.suppressed));
+  assert.ok(world.mountains.find(mountain => mountain.id === "manual-mountain"));
+  commitMountainStroke(world, mountainStroke);
+  removeUnsupportedMountedSymbols(world, { id: "forest-next", type: "forest", size: 80, points: [[0, 0], [100, 0]] });
+  assert.ok(world.mountains.filter(mountain => mountain.sourceId).every(mountain => mountain.suppressed));
 });
